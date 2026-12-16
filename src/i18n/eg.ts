@@ -1,0 +1,66 @@
+import type { Translations } from './fr';
+
+const en: Translations = {
+  tabs: {
+    today: 'Home',
+    workouts: 'Workouts',
+    recipes: 'Recipes',
+    profile: 'Profile',
+  },
+  screens: {
+    welcome: 'Welcome',
+    login: 'Log in',
+    signup: 'Create account',
+    forgotPassword: 'Forgot password',
+    resetPassword: 'New password',
+    onboarding: 'Setup',
+    today: 'Your day',
+    workouts: 'Workouts',
+    recipes: 'Recipes',
+    profile: 'Profile',
+    foodSearch: 'Add food',
+    foodDetail: 'Food',
+    foodManual: 'Manual entry',
+    diaryEntry: 'Edit food',
+    program: 'Program',
+    session: 'Session',
+    exercises: 'Exercises',
+    exercise: 'Exercise',
+    activeWorkout: 'Workout in progress',
+    summary: 'Workout complete',
+    history: 'History',
+    historyDetail: 'Session details',
+    recipe: 'Recipe',
+    recipeLog: 'Add to diary',
+    editProfile: 'Profile and goals',
+    settings: 'Settings',
+    privacy: 'Privacy and data',
+    notifications: 'Notifications',
+    notFound: 'Page not found',
+  },
+  actions: {
+    createAccount: 'Create my account',
+    logIn: 'Log in',
+    continue: 'Continue',
+    startJourney: 'Start my journey',
+    signOut: 'Sign out',
+    goHome: 'Back to home',
+  },
+  onboarding: {
+    step: 'Step {{step}} of {{total}}',
+  },
+  skeleton: {
+    note: 'This screen is in place. Its content comes in a later phase.',
+    goTo: 'Go to',
+  },
+  settings: {
+    appearance: 'Appearance',
+    themeSystem: 'Automatic',
+    themeLight: 'Light',
+    themeDark: 'Dark',
+    language: 'Language',
+    languageSystem: 'Phone language',
+  },
+};
+
+export default en;

@@ -1,149 +1,216 @@
-import { useMemo, useState } from 'react';
+import type { Href } from 'expo-router';
+import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { DEFAULT_PROFILE } from '@/data/mockFitTrack';
-import { calculateDailyTargets, Goal } from '@/lib/nutrition';
+import { Text } from '@/ui/text';
 
-const GOALS: { id: Goal; label: string }[] = [
-  { id: 'lose', label: 'Perte (-15%)' },
-  { id: 'maintain', label: 'Maintien' },
-  { id: 'gain', label: 'Prise (+12%)' },
-];
+type ProfileActionItem = {
+  key: string;
+  title: string;
+  subtitle: string;
+  href: Href;
+};
 
-export default function ProfileScreen() {
-  const [weightKg, setWeightKg] = useState<number>(DEFAULT_PROFILE.weightKg);
-  const [goal, setGoal] = useState<Goal>(DEFAULT_PROFILE.goal);
+const MUTED_LIGHT = '#A1A1AA';
+const CARD_BG = '#141416';
+const CARD_BORDER = '#27272A';
 
-  const plan = useMemo(
-    () =>
-      calculateDailyTargets({
-        ...DEFAULT_PROFILE,
-        weightKg,
-        goal,
-      }),
-    [weightKg, goal]
-  );
+export default function Profile() {
+  const { t, ready } = useTranslation();
+
+  const safeT = (key: string, fallback: string) => {
+    if (!ready) return fallback;
+    const value = t(key);
+    return typeof value === 'string' && value !== key ? value : fallback;
+  };
+
+  const actions: ProfileActionItem[] = [
+    {
+      key: 'editProfile',
+      title: safeT('screens.editProfile', 'Profil et objectifs'),
+      subtitle: safeT(
+        'profile.editSubtitle',
+        'Objectifs fitness, hydratation et informations personnelles'
+      ),
+      href: '/profile/edit' as Href,
+    },
+    {
+      key: 'settings',
+      title: safeT('screens.settings', 'Paramètres'),
+      subtitle: safeT(
+        'profile.settingsSubtitle',
+        'Thème, langue et préférences de l’application'
+      ),
+      href: '/settings' as Href,
+    },
+  ];
+
+  const metrics = [
+    { label: safeT('profile.dailyGoal', 'Objectif / j'), value: '2 400 kcal' },
+    { label: safeT('profile.hydrationGoal', 'Hydratation'), value: '2,5 L' },
+    { label: safeT('profile.weeklySessions', 'Séances / sem.'), value: '4' },
+  ];
 
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          <ThemedText type="title">Profil & Objectif</ThemedText>
+    <SafeAreaView
+      edges={['top']}
+      style={styles.safeArea}
+    >
+      <ScrollView
+        contentContainerStyle={styles.container}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.header}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>ME</Text>
+          </View>
+          <View style={styles.headerText}>
+            <Text style={styles.nameText}>Mehdi El Mahi</Text>
+            <Text style={styles.mutedText}>
+              {safeT('profile.tagline', 'Suivi entraînement, nutrition & hydratation')}
+            </Text>
+          </View>
+        </View>
 
-          <ThemedView type="backgroundElement" style={styles.card}>
-            <ThemedText type="smallBold">Poids actuel</ThemedText>
-            <View style={styles.weightRow}>
-              <Pressable
-                style={styles.stepBtn}
-                onPress={() => setWeightKg((w) => Math.max(40, w - 1))}
-              >
-                <ThemedText type="smallBold">-1 kg</ThemedText>
-              </Pressable>
-              <ThemedText type="title" style={styles.tabular}>
-                {weightKg} kg
-              </ThemedText>
-              <Pressable
-                style={styles.stepBtn}
-                onPress={() => setWeightKg((w) => Math.min(180, w + 1))}
-              >
-                <ThemedText type="smallBold">+1 kg</ThemedText>
-              </Pressable>
+        <View style={styles.statsRow}>
+          {metrics.map((item, idx) => (
+            <View
+              key={item.label}
+              style={[
+                styles.statCard,
+                idx < metrics.length - 1 && styles.statCardSpacing,
+              ]}
+            >
+              <Text style={styles.statValue}>{item.value}</Text>
+              <Text style={styles.captionText}>{item.label}</Text>
             </View>
-          </ThemedView>
+          ))}
+        </View>
 
-          <ThemedText type="subtitle">Objectif calorique</ThemedText>
-          <View style={styles.goalsRow}>
-            {GOALS.map((item) => {
-              const selected = goal === item.id;
-              return (
-                <Pressable
-                  key={item.id}
-                  style={[styles.goalBtn, selected && styles.goalBtnActive]}
-                  onPress={() => setGoal(item.id)}
-                >
-                  <ThemedText
-                    type="smallBold"
-                    style={selected ? styles.whiteText : undefined}
-                  >
-                    {item.label}
-                  </ThemedText>
-                </Pressable>
-              );
-            })}
-          </View>
-
-          <View style={styles.summaryCard}>
-            <ThemedText type="smallBold" style={styles.whiteText}>
-              Plan recalculé automatiquement
-            </ThemedText>
-            <ThemedText type="title" style={[styles.whiteText, styles.tabular]}>
-              {plan.calories} kcal / jour
-            </ThemedText>
-            <ThemedText type="small" style={[styles.softGreenText, styles.tabular]}>
-              BMR : {plan.bmr} kcal • TDEE : {plan.tdee} kcal
-            </ThemedText>
-            <ThemedText type="small" style={[styles.softGreenText, styles.tabular]}>
-              Cibles : {plan.proteinGrams}g protéines • {plan.carbsGrams}g glucides • {plan.fatGrams}g lipides
-            </ThemedText>
-          </View>
-        </ScrollView>
-      </SafeAreaView>
-    </ThemedView>
+        <View style={styles.section}>
+          {actions.map((item, idx) => (
+            <Pressable
+              key={item.key}
+              onPress={() => router.push(item.href)}
+              style={({ pressed }) => [
+                styles.actionCard,
+                idx < actions.length - 1 && styles.actionCardSpacing,
+                pressed && styles.pressed,
+              ]}
+            >
+              <View style={styles.actionText}>
+                <Text style={styles.actionTitle}>{item.title}</Text>
+                <Text style={styles.captionText}>{item.subtitle}</Text>
+              </View>
+              <Text style={styles.chevron}>›</Text>
+            </Pressable>
+          ))}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, flexDirection: 'row', justifyContent: 'center' },
-  safeArea: { flex: 1, maxWidth: MaxContentWidth },
-  scrollContent: {
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.four,
-    gap: Spacing.three,
-  },
-  card: {
-    padding: Spacing.four,
-    borderRadius: Spacing.four,
-    gap: Spacing.three,
-  },
-  weightRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  stepBtn: {
-    minHeight: 44,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    backgroundColor: 'rgba(120, 120, 120, 0.2)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  goalsRow: { flexDirection: 'row', gap: 8 },
-  goalBtn: {
+  safeArea: {
     flex: 1,
-    minHeight: 44,
-    paddingHorizontal: 10,
-    borderRadius: 12,
-    backgroundColor: 'rgba(120, 120, 120, 0.16)',
+  },
+  container: {
+    padding: 20,
+    paddingBottom: 36,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  avatar: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: CARD_BG,
+    borderWidth: 1,
+    borderColor: CARD_BORDER,
     alignItems: 'center',
     justifyContent: 'center',
+    marginRight: 14,
   },
-  goalBtnActive: { backgroundColor: '#15803D' },
-  summaryCard: {
-    padding: Spacing.four,
-    borderRadius: Spacing.four,
-    backgroundColor: '#14532D',
-    gap: 6,
+  avatarText: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
-  whiteText: { color: '#FFFFFF' },
-  softGreenText: { color: '#DCFCE7' },
-  tabular: { fontVariant: ['tabular-nums'] },
+  headerText: {
+    flex: 1,
+  },
+  nameText: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    marginBottom: 4,
+  },
+  mutedText: {
+    fontSize: 13,
+    lineHeight: 18,
+    color: MUTED_LIGHT,
+  },
+  statsRow: {
+    flexDirection: 'row',
+    marginBottom: 20,
+  },
+  statCard: {
+    flex: 1,
+    padding: 12,
+    borderRadius: 14,
+    backgroundColor: CARD_BG,
+    borderWidth: 1,
+    borderColor: CARD_BORDER,
+  },
+  statCardSpacing: {
+    marginRight: 10,
+  },
+  statValue: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    marginBottom: 4,
+  },
+  captionText: {
+    fontSize: 12,
+    lineHeight: 16,
+    color: MUTED_LIGHT,
+  },
+  section: {},
+  actionCard: {
+    padding: 16,
+    borderRadius: 14,
+    backgroundColor: CARD_BG,
+    borderWidth: 1,
+    borderColor: CARD_BORDER,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  actionCardSpacing: {
+    marginBottom: 12,
+  },
+  actionText: {
+    flex: 1,
+    marginRight: 12,
+  },
+  actionTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#FFFFFF',
+    marginBottom: 4,
+  },
+  chevron: {
+    fontSize: 22,
+    color: MUTED_LIGHT,
+  },
+  pressed: {
+    opacity: 0.85,
+  },
 });

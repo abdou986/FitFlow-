@@ -37,7 +37,7 @@ export function SkeletonScreen({
   return (
     <>
       {headerless ? null : <Stack.Screen options={{ title }} />}
-      <Screen headerless={headerless}>
+      <Screen>
         {headerless ? (
           <Text variant="title1" accessibilityRole="header">
             {title}
